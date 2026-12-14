@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+*$py.class
+config/*.json
+studio_settings.json
+user_presets.json
+Thumbs.db
+.DS_Store

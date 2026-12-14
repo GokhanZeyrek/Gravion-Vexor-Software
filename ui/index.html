@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Vexor 82 Studio</title>
+<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+<link rel="icon" type="image/png" href="/assets/app_icon.png" />
+<style>
+  :root {
+    --bg: #191919;
+    --sidebar: #202020;
+    --surface: #252525;
+    --surface-hover: #2c2c2c;
+    --surface-active: #313131;
+    --border: #2f2f2f;
+    --border-hover: #3f3f3f;
+    --text: #ebebeb;
+    --muted: #9b9b9b;
+    --subtle: #6b6b6b;
+    --notion-blue: #2383e2;
+    --notion-blue-hover: #1b6ec2;
+    --notion-red: #eb5757;
+    --notion-green: #4dab9a;
+    --notion-amber: #dfab01;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .shell { display: flex; height: 100vh; width: 100vw; }
+
+  /* Notion Left Sidebar */
+  .sidebar {
+    width: 224px;
+    flex-shrink: 0;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 14px 10px;
+  }
+
+  .ws-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px 14px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ws-logo {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    flex-shrink: 0;
+    object-fit: cover;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  }
+
+  .ws-name { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.2; }
+  .ws-sub { font-size: 11px; color: var(--subtle); }
+
+  .nav-section-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--subtle);
+    padding: 8px 10px 4px;
+    letter-spacing: 0.02em;
+  }
+
+  .nav-list { display: flex; flex-direction: column; gap: 2px; }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 13.5px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  .nav-item svg { width: 15px; height: 15px; flex-shrink: 0; opacity: 0.78; }
+  .nav-item:hover { background: var(--surface-hover); color: var(--text); }
+  .nav-item.active { background: var(--surface-active); color: var(--text); font-weight: 600; }
+  .nav-item.active svg { opacity: 1; }
+
+  .sidebar-footer {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .conn-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--muted);
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--notion-red);
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+  .dot.ok { background: var(--notion-green); }
+  .dot.warn { background: var(--notion-amber); }
+
+  .btn-quiet {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+  }
+  .btn-quiet:hover { background: var(--surface-hover); color: var(--text); border-color: var(--border-hover); }
+
+  /* Main Workspace */
+  .main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 28px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .main::-webkit-scrollbar { width: 8px; }
+  .main::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+  .main::-webkit-scrollbar-track { background: transparent; }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .page-title { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
+  .page-desc { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+  /* Photorealistic Studio Render Stage (Gravion Vexor 82) */
+  .kb-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2px 0 4px;
+    user-select: none;
+  }
+
+  .kb-photo-frame {
+    position: relative;
+    width: 100%;
+    max-width: 840px;
+    aspect-ratio: 1266 / 564;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #1d1d1d;
+    border: 1px solid var(--border);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  }
+
+  .kb-photo {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: fill;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .kb-overlay {
+    position: absolute;
+    inset: 0;
+  }
+
+  .kb-underglow-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    mix-blend-mode: screen;
+  }
+
+  .kb-font-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .kb-conn-led {
+    position: absolute;
+    left: 89.18%;
+    top: 51.95%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: transparent;
+    pointer-events: none;
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+  .kb-conn-led.on {
+    background: #4ade80;
+    box-shadow: 0 0 8px 2px rgba(34, 197, 94, 0.9), 0 0 3px #dcfce7;
+  }
+  .kb-conn-led.warn {
+    background: #f59e0b;
+    box-shadow: 0 0 6px 1px rgba(245, 158, 11, 0.7);
+  }
+
+  .key-zone {
+    position: absolute;
+    border-radius: 6px;
+    cursor: pointer;
+    background: transparent;
+  }
+  .key-zone.iso-enter {
+    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 16.7% 100%, 16.7% 50%, 0% 50%);
+  }
+
+  .key-zone:hover {
+    outline: 1.5px solid rgba(255, 255, 255, 0.32);
+    outline-offset: -1px;
+  }
+
+  /* Notion Content Panels */
+  .panel { display: none; flex-direction: column; gap: 14px; }
+  .panel.active { display: flex; }
+
+  .notion-block {
+    background: var(--sidebar);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .block-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .block-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .block-sub { font-size: 12px; color: var(--muted); }
+
+  .effect-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .effect-grid.themes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .eff-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.1s ease, color 0.1s ease, border-color 0.1s ease;
+  }
+  .eff-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .eff-dots {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .eff-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+  .eff-card:hover { background: var(--surface); color: var(--text); border-color: var(--border-hover); }
+  .eff-card.selected {
+    background: var(--surface-active);
+    border-color: var(--notion-blue);
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* Notion Property Row */
+  .prop-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .prop-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  /* Notion Color Button Pill */
+  .color-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.1s, border-color 0.1s;
+  }
+  .color-trigger:hover { background: var(--surface); border-color: var(--border-hover); }
+  .color-chip {
+    width: 15px;
+    height: 15px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    flex-shrink: 0;
+  }
+  .color-hex {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  /* Notion Color Picker Popover */
+  .color-popover {
+    position: fixed;
+    z-index: 200;
+    width: 244px;
+    background: #232323;
+    border: 1px solid #383838;
+    border-radius: 8px;
+    padding: 12px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .color-popover.open { display: flex; }
+
+  .cp-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .cp-sb-wrap {
+    position: relative;
+    width: 218px;
+    height: 126px;
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid #353535;
+    cursor: crosshair;
+  }
+  .cp-sb-cursor {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.9);
+    transform: translate(-6px, -6px);
+    pointer-events: none;
+  }
+
+  .cp-hue-wrap {
+    position: relative;
+    width: 218px;
+    height: 12px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid #353535;
+    cursor: ew-resize;
+  }
+  .cp-hue-cursor {
+    position: absolute;
+    top: -1px;
+    width: 8px;
+    height: 12px;
+    border-radius: 3px;
+    border: 2px solid #fff;
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.9);
+    transform: translateX(-4px);
+    pointer-events: none;
+  }
+
+  .cp-palette {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .cp-swatch {
+    height: 22px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    cursor: pointer;
+    transition: transform 0.08s, border-color 0.08s;
+  }
+  .cp-swatch:hover { transform: scale(1.07); border-color: #fff; }
+
+  .cp-hex-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cp-preview {
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    flex-shrink: 0;
+  }
+  .cp-hex-input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 5px 8px;
+    border-radius: 5px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    user-select: text;
+    outline: none;
+  }
+  .cp-hex-input:focus { border-color: var(--notion-blue); }
+
+  .slider-prop { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+  .slider-val { font-size: 11.5px; color: var(--subtle); min-width: 30px; font-variant-numeric: tabular-nums; }
+  .slider-prop input[type="range"] {
+    -webkit-appearance: none;
+    width: 105px;
+    height: 4px;
+    border-radius: 2px;
+    background: #373737;
+    outline: none;
+  }
+  .slider-prop input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--text);
+    border: 1px solid #191919;
+    cursor: pointer;
+  }
+
+  .toggle { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); cursor: pointer; }
+  .toggle input { accent-color: var(--notion-blue); width: 14px; height: 14px; }
+
+  /* Notion Auto-Profile Rules UI */
+  .n-input, .n-select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    outline: none;
+  }
+  .n-input:focus, .n-select:focus { border-color: var(--notion-blue); }
+  .rule-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .rule-list { display: flex; flex-direction: column; gap: 6px; }
+  .rule-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+  }
+  .rule-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .rule-exe {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+  .rule-arrow { color: var(--subtle); }
+  .rule-anim { color: var(--muted); font-weight: 500; }
+  .rule-empty { font-size: 12.5px; color: var(--subtle); padding: 6px 2px; }
+
+  /* Live Key Test & WPM UI */
+  .stat-strip { display: flex; flex-wrap: wrap; gap: 8px; }
+  .stat-pill {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 11px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .stat-pill b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .stat-pill.warn b { color: var(--notion-amber); }
+  .stat-pill.ok b { color: var(--notion-green); }
+
+  .wpm-prompt {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-size: 14.5px;
+    line-height: 1.6;
+    letter-spacing: 0.01em;
+    color: var(--muted);
+    user-select: none;
+  }
+  .wpm-ch-ok { color: var(--notion-green); }
+  .wpm-ch-err { color: var(--notion-red); text-decoration: underline; }
+  .wpm-ch-cur { background: rgba(46, 170, 220, 0.28); color: var(--text); border-radius: 2px; }
+
+  .btn-primary {
+    background: var(--notion-blue);
+    color: #ffffff;
+    border: none;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.12s ease;
+  }
+  .btn-primary:hover { background: var(--notion-blue-hover); }
+  .btn-primary.stop { background: var(--notion-red); }
+  .btn-primary.stop:hover { background: #d64545; }
+
+  .btn-sec {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .btn-sec:hover { background: var(--surface-hover); border-color: var(--border-hover); }
+
+
+  .toast {
+    position: fixed;
+    bottom: 16px;
+    right: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border-hover);
+    color: var(--text);
+    padding: 9px 14px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition: all 0.16s ease;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div>
+      <div class="ws-header">
+        <img src="/assets/app_icon.png" class="ws-logo" alt="Vexor 82" />
+        <div>
+          <div class="ws-name">Vexor 82</div>
+          <div class="ws-sub">RGB Studio</div>
+        </div>
+      </div>
+
+      <div class="nav-section-label">Modlar</div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-tab="live">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Canlı Animasyonlar
+        </button>
+        <button class="nav-item" data-tab="hw">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>
+          Donanım Efektleri
+        </button>
+        <button class="nav-item" data-tab="perkey">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+          Tek Tuş Boyama
+        </button>
+        <button class="nav-item" data-tab="profiles">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
+          Otomatik Profil
+        </button>
+        <button class="nav-item" data-tab="keytest">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Tuş Testi & WPM
+        </button>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="conn-box">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Bağlanıyor...</span>
+      </div>
+      <button class="btn-quiet" id="reconnectBtn">Yeniden Bağlan</button>
+      <button class="btn-quiet" id="quitAppBtn" title="Arka plan servisini ve sistem tepsisi simgesini tamamen kapat">Tamamen Çık</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title" id="pageTitle">Canlı Animasyonlar</h1>
+        <p class="page-desc" id="pageDesc">Her tema kendi renk, hız ve parlaklık ayarını bağımsız olarak saklar.</p>
+      </div>
+    </div>
+
+    <section class="kb-stage">
+      <div class="kb-photo-frame">
+        <img src="/assets/keyboard_3d.png" class="kb-photo" alt="Gravion Vexor 82" />
+        <canvas id="kbUnderglowCanvas" class="kb-underglow-canvas" width="1266" height="564"></canvas>
+        <canvas id="kbFontCanvas" class="kb-font-canvas" width="1266" height="564"></canvas>
+        <div class="kb-overlay" id="kbPlate">
+          <div class="kb-conn-led" id="kbConnLed" title="Bağlantı Durum LED'i"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 1: Live Software Animations -->
+    <section class="panel active" id="tab-live">
+      <div class="notion-block">
+        <div class="block-header">
+          <span class="block-title">Animasyon Listesi (23 Tema)</span>
+          <label class="toggle" title="USB-C kablo takıldığında seçili animasyonu otomatik başlat">
+            <input type="checkbox" id="autoStartUsb" checked /> USB-C takılınca otomatik başlat
+          </label>
+        </div>
+        <div class="effect-grid" id="liveGrid"></div>
+
+        <div class="prop-row">
+          <div class="prop-group" id="liveColorGroup">
+            <button class="color-trigger" id="livePrimaryBtn">
+              <span class="color-chip" id="livePrimaryChip"></span>
+              <span>Ana Renk</span>
+              <span class="color-hex" id="livePrimaryHex">#00E5FF</span>
+            </button>
+            <button class="color-trigger" id="liveSecondaryBtn">
+              <span class="color-chip" id="liveSecondaryChip"></span>
+              <span>İkinci Renk</span>
+              <span class="color-hex" id="liveSecondaryHex">#9333EA</span>
+            </button>
+            <button class="btn-sec" id="resetPresetBtn" title="Bu efektin renklerini varsayılana döndür">Sıfırla</button>
+          </div>
+
+          <div class="prop-group">
+            <label class="slider-prop" id="liveSpeedWrap">
+              <span id="liveSpeedLabel">Hız</span> <input type="range" id="liveSpeed" min="0.2" max="4.0" step="0.1" value="1.5" />
+              <span class="slider-val" id="liveSpeedVal">1.5x</span>
+            </label>
+            <label class="slider-prop">
+              Parlaklık <input type="range" id="liveBright" min="0.1" max="1.0" step="0.05" value="1.0" />
+              <span class="slider-val" id="liveBrightVal">100%</span>
+            </label>
+            <button class="btn-primary" id="liveToggleBtn">Animasyonu Başlat</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="notion-block">
+        <div class="block-header">
+          <span class="block-title">Sistem & Otomatik Uyku</span>
+          <span class="block-sub">İsteğe bağlı açılış ve güç yönetimi</span>
+        </div>
+        <div class="prop-row">
+          <label class="toggle" title="Bilgisayar açıldığında saat yanındaki sistem tepsisinde penceresiz sessiz başlar">
+            <input type="checkbox" id="startupEnabled" /> Bilgisayar açılışında tepside sessiz başlat
+          </label>
+          <div class="prop-group">
+            <label class="toggle" title="Win+L kilit ekranında veya belirlenen süre dokunmayınca LED'leri otomatik söndürür">
+              <input type="checkbox" id="idleAutoOff" checked /> Kilitlenince / boşta kalınca söndür
+            </label>
+            <select class="n-select" id="idleMinutes" title="Boşta bekleme süresi">
+              <option value="0">Yalnızca kilitlenince</option>
+              <option value="1">1 dk boşta</option>
+              <option value="3">3 dk boşta</option>
+              <option value="5">5 dk boşta</option>
+              <option value="10">10 dk boşta</option>
+              <option value="15">15 dk boşta</option>
+              <option value="30">30 dk boşta</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Hardware Onboard Modes -->
+    <section class="panel" id="tab-hw">
+      <div class="notion-block">
+        <div class="block-header">
+          <span class="block-title">Klavye Belleği Efektleri (16 Mod)</span>
+          <span class="block-sub">2.4GHz ve Bluetooth'ta da çalışması için klavyeye kaydedilir</span>
+        </div>
+        <div class="effect-grid" id="hwGrid"></div>
+
+        <div class="prop-row">
+          <div class="prop-group">
+            <button class="color-trigger" id="hwColorBtn">
+              <span class="color-chip" id="hwColorChip"></span>
+              <span>Renk</span>
+              <span class="color-hex" id="hwColorHex">#00E5FF</span>
+            </button>
+            <label class="toggle"><input type="checkbox" id="hwColorful" checked /> Çok Renkli</label>
+            <label class="toggle"><input type="checkbox" id="hwDir" /> Ters Yön</label>
+          </div>
+
+          <div class="prop-group">
+            <label class="slider-prop">
+              Parlaklık <input type="range" id="hwBright" min="0" max="255" step="5" value="255" />
+              <span class="slider-val" id="hwBrightVal">255</span>
+            </label>
+            <label class="slider-prop">
+              Hız <input type="range" id="hwSpeed" min="0" max="4" step="1" value="3" />
+              <span class="slider-val" id="hwSpeedVal">3</span>
+            </label>
+            <button class="btn-primary" id="hwApplyBtn">Klavyeye Uygula</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Per-Key Custom Painting -->
+    <section class="panel" id="tab-perkey">
+      <div class="notion-block">
+        <div class="block-header">
+          <div>
+            <span class="block-title">Hazır Kablosuz Profiller</span>
+            <span class="block-sub" style="margin-left:8px;">Tek tıkla şablon yükle veya yukarıdan tuş boya</span>
+          </div>
+          <div class="prop-group">
+            <button class="btn-sec" id="paintAllBtn">Tümünü Boya</button>
+            <button class="btn-sec" id="paintWasdBtn">WASD + Oklar</button>
+            <button class="btn-sec" id="paintClearBtn">Söndür</button>
+          </div>
+        </div>
+
+        <div class="effect-grid themes" id="pkThemeGrid"></div>
+
+        <div class="prop-row">
+          <div class="prop-group">
+            <button class="color-trigger" id="pkColorBtn">
+              <span class="color-chip" id="pkColorChip"></span>
+              <span>Fırça Rengi</span>
+              <span class="color-hex" id="pkColorHex">#00E5FF</span>
+            </button>
+          </div>
+          <button class="btn-primary" id="pkSaveBtn">Klavyeye Kaydet</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Optional App-Based Auto Profiles -->
+    <section class="panel" id="tab-profiles">
+      <div class="notion-block">
+        <div class="block-header">
+          <div>
+            <span class="block-title">Otomatik Uygulama Profilleri (İsteğe Bağlı)</span>
+            <span class="block-sub" style="margin-left:8px;">Kapalıyken klavye teması tamamen manuel kalır</span>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="appRulesEnabled" /> Otomatik Değiştirmeyi Aktif Et
+          </label>
+        </div>
+
+        <div class="prop-row">
+          <div class="prop-group">
+            <span class="block-sub">Eşleşme olmayınca:</span>
+            <select class="n-select" id="fallbackAnimSelect"></select>
+          </div>
+          <span class="block-sub" id="fgAppStatus">Algılanan aktif uygulama: -</span>
+        </div>
+      </div>
+
+      <div class="notion-block">
+        <div class="block-header">
+          <span class="block-title">Yeni Uygulama Kuralı Ekle</span>
+          <button class="btn-sec" id="refreshWinsBtn">Açık Pencereleri Yenile</button>
+        </div>
+        <div class="rule-form">
+          <select class="n-select" id="openWinSelect" style="min-width:210px; max-width:270px;"></select>
+          <input type="text" class="n-input" id="ruleExeInput" placeholder="ör. spotify.exe" style="width:165px;" />
+          <select class="n-select" id="ruleAnimSelect"></select>
+          <button class="btn-primary" id="addRuleBtn">Kural Ekle</button>
+        </div>
+      </div>
+
+      <div class="notion-block">
+        <div class="block-header">
+          <span class="block-title">Kayıtlı Kurallar</span>
+          <span class="block-sub">Yalnızca eklediğin programlar öne gelince tema değişir</span>
+        </div>
+        <div class="rule-list" id="ruleList"></div>
+      </div>
+    </section>
+
+    <!-- Tab 5: Live Key Tester & WPM Speed Counter -->
+    <section class="panel" id="tab-keytest">
+      <div class="notion-block">
+        <div class="block-header">
+          <div>
+            <span class="block-title">Canlı Switch & Tuş Testi</span>
+            <span class="block-sub" style="margin-left:8px;">Mavi: basılı · Yeşil: sağlam · Turuncu: çift basma (chatter) şüphesi · Fn donanım içidir</span>
+          </div>
+          <button class="btn-sec" id="ktResetBtn">Testi Sıfırla</button>
+        </div>
+
+        <div class="stat-strip">
+          <div class="stat-pill ok"><span>Test Edilen:</span><b id="ktCount">0 / 81</b></div>
+          <div class="stat-pill"><span>Son Tuş:</span><b id="ktLastKey">-</b></div>
+          <div class="stat-pill"><span>Toplam Basış:</span><b id="ktPresses">0</b></div>
+          <div class="stat-pill" id="ktChatterPill"><span>Çift Basma (&lt;25ms):</span><b id="ktChatter">0</b></div>
+        </div>
+      </div>
+
+      <div class="notion-block">
+        <div class="block-header">
+          <div>
+            <span class="block-title">Yazma Hızı Testi (WPM)</span>
+            <span class="block-sub" style="margin-left:8px;">Yazmaya başladığında sayaç otomatik başlar</span>
+          </div>
+          <div class="prop-group">
+            <button class="btn-sec" id="wpmNextBtn">Yeni Cümle</button>
+            <button class="btn-sec" id="wpmResetBtn">Sıfırla</button>
+          </div>
+        </div>
+
+        <div class="wpm-prompt" id="wpmPrompt"></div>
+        <input type="text" class="n-input" id="wpmInput" placeholder="Yukarıdaki metni buraya yazmaya başla..." autocomplete="off" spellcheck="false" />
+
+        <div class="stat-strip">
+          <div class="stat-pill ok"><span>Hız:</span><b id="wpmSpeed">0 WPM</b></div>
+          <div class="stat-pill"><span>Doğruluk:</span><b id="wpmAcc">100%</b></div>
+          <div class="stat-pill"><span>Süre:</span><b id="wpmTime">0.0 sn</b></div>
+          <div class="stat-pill"><span>En İyi:</span><b id="wpmBest">0 WPM</b></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Custom In-App Notion Color Picker Popover -->
+<div class="color-popover" id="colorPopover">
+  <div class="cp-title">
+    <span id="cpTitle">Renk Seç</span>
+    <span style="cursor:pointer;" id="cpClose">✕</span>
+  </div>
+  <div class="cp-sb-wrap" id="cpSbWrap">
+    <canvas id="cpSbCanvas" width="218" height="126"></canvas>
+    <div class="cp-sb-cursor" id="cpSbCursor"></div>
+  </div>
+  <div class="cp-hue-wrap" id="cpHueWrap">
+    <canvas id="cpHueCanvas" width="218" height="12"></canvas>
+    <div class="cp-hue-cursor" id="cpHueCursor"></div>
+  </div>
+  <div class="cp-palette" id="cpPalette"></div>
+  <div class="cp-hex-row">
+    <div class="cp-preview" id="cpPreview"></div>
+    <input type="text" class="cp-hex-input" id="cpHexInput" maxlength="7" />
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Clean, pure, curated color palette (no muddy mid-tones)
+const PURE_PALETTE = [
+  "#FF1E1E", "#FF6B00", "#FFD000", "#00E676", "#00E5FF",
+  "#0077FF", "#6366F1", "#9333EA", "#FF0080", "#FFFFFF",
+  "#FF4D4D", "#FFAA00", "#00C896", "#38BDF8", "#000000",
+];
+
+const TAB_META = {
+  live: ["Canlı Animasyonlar", "Her tema kendi renk, hız ve parlaklık ayarını bağımsız olarak saklar."],
+  hw: ["Donanım Efektleri", "Klavye dahili belleğine yazılır; 2.4GHz ve Bluetooth modlarında da kalıcı çalışır."],
+  perkey: ["Tek Tuş Boyama", "Hazır çok renkli temaları veya kendi tuş düzenini klavye belleğine kaydet."],
+  profiles: ["Otomatik Profil", "İsteğe bağlı olarak seçtiğin oyun veya uygulamalar öne geldiğinde tema otomatik değişir."],
+  keytest: ["Tuş Testi & WPM", "Kablosuz veya kablolu modda tüm tuşların çalışmasını, çift basma hatasını ve yazma hızını test et."],
+};
+
+let state = {
+  keys: [],
+  animations: [],
+  hwModes: [],
+  animConfigs: {},
+  selectedAnim: "dual_wave",
+  selectedHw: 0,
+  liveRunning: false,
+  perKey: {},
+  hwColor: [0, 229, 255],
+  pkColor: [0, 229, 255],
+  painting: false,
+  activeTab: "live",
+  appRulesEnabled: false,
+  appRules: [],
+  fallbackAnim: "",
+};
+
+const el = (id) => document.getElementById(id);
+
+function showToast(msg) {
+  const t = el("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(showToast._tm);
+  showToast._tm = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function rgbToHex(rgb) {
+  return "#" + rgb.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+
+function hexToRgb(hex) {
+  const h = hex.replace("#", "").trim();
+  if (!/^[0-9a-fA-F]{6}$/.test(h)) return null;
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+}
+
+function rgbToCss(rgb) {
+  return `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
+}
+
+function rgbToHsv(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  let h = 0;
+  if (d !== 0) {
+    if (max === r) h = ((g - b) / d) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h *= 60;
+    if (h < 0) h += 360;
+  }
+  const s = max === 0 ? 0 : d / max;
+  return [h, s, max];
+}
+
+function hsvToRgb(h, s, v) {
+  const c = v * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = v - c;
+  let r = 0, g = 0, b = 0;
+  if (h < 60) [r, g, b] = [c, x, 0];
+  else if (h < 120) [r, g, b] = [x, c, 0];
+  else if (h < 180) [r, g, b] = [0, c, x];
+  else if (h < 240) [r, g, b] = [0, x, c];
+  else if (h < 300) [r, g, b] = [x, 0, c];
+  else [r, g, b] = [c, 0, x];
+  return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+}
+
+/* Custom In-App Color Picker Popover */
+const Picker = {
+  hsv: [186, 1, 1],
+  onChange: null,
+  anchor: null,
+
+  init() {
+    const hueC = el("cpHueCanvas");
+    const hCtx = hueC.getContext("2d");
+    const grad = hCtx.createLinearGradient(0, 0, hueC.width, 0);
+    for (let i = 0; i <= 6; i++) {
+      grad.addColorStop(i / 6, `hsl(${i * 60}, 100%, 50%)`);
+    }
+    hCtx.fillStyle = grad;
+    hCtx.fillRect(0, 0, hueC.width, hueC.height);
+
+    const pal = el("cpPalette");
+    for (const hx of PURE_PALETTE) {
+      const s = document.createElement("div");
+      s.className = "cp-swatch";
+      s.style.background = hx;
+      s.onclick = () => {
+        const rgb = hexToRgb(hx);
+        if (rgb) this.setFromRgb(rgb, true);
+      };
+      pal.appendChild(s);
+    }
+
+    const handleSb = (e) => {
+      const rect = el("cpSbWrap").getBoundingClientRect();
+      const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+      const y = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+      this.hsv[1] = x / rect.width;
+      this.hsv[2] = 1 - y / rect.height;
+      this.renderCursors();
+      this.emit();
+    };
+    let dragSb = false;
+    el("cpSbWrap").onmousedown = (e) => { dragSb = true; handleSb(e); };
+
+    const handleHue = (e) => {
+      const rect = el("cpHueWrap").getBoundingClientRect();
+      const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+      this.hsv[0] = (x / rect.width) * 359.9;
+      this.drawSb();
+      this.renderCursors();
+      this.emit();
+    };
+    let dragHue = false;
+    el("cpHueWrap").onmousedown = (e) => { dragHue = true; handleHue(e); };
+
+    window.addEventListener("mousemove", (e) => {
+      if (dragSb) handleSb(e);
+      if (dragHue) handleHue(e);
+    });
+    window.addEventListener("mouseup", () => { dragSb = false; dragHue = false; });
+
+    el("cpHexInput").addEventListener("input", () => {
+      const rgb = hexToRgb(el("cpHexInput").value);
+      if (rgb) this.setFromRgb(rgb, true);
+    });
+
+    el("cpClose").onclick = () => this.close();
+    document.addEventListener("mousedown", (e) => {
+      const pop = el("colorPopover");
+      if (!pop.classList.contains("open")) return;
+      if (pop.contains(e.target)) return;
+      if (this.anchor && this.anchor.contains(e.target)) return;
+      this.close();
+    });
+  },
+
+  drawSb() {
+    const c = el("cpSbCanvas");
+    const ctx = c.getContext("2d");
+    const w = c.width, h = c.height;
+    ctx.fillStyle = `hsl(${this.hsv[0]}, 100%, 50%)`;
+    ctx.fillRect(0, 0, w, h);
+    const wg = ctx.createLinearGradient(0, 0, w, 0);
+    wg.addColorStop(0, "rgba(255,255,255,1)");
+    wg.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = wg;
+    ctx.fillRect(0, 0, w, h);
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, "rgba(0,0,0,0)");
+    bg.addColorStop(1, "rgba(0,0,0,1)");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+  },
+
+  renderCursors() {
+    el("cpSbCursor").style.left = `${this.hsv[1] * 218}px`;
+    el("cpSbCursor").style.top = `${(1 - this.hsv[2]) * 126}px`;
+    el("cpHueCursor").style.left = `${(this.hsv[0] / 360) * 218}px`;
+    const rgb = hsvToRgb(...this.hsv);
+    const hx = rgbToHex(rgb);
+    el("cpPreview").style.background = hx;
+    if (document.activeElement !== el("cpHexInput")) {
+      el("cpHexInput").value = hx;
+    }
+  },
+
+  setFromRgb(rgb, trigger = false) {
+    this.hsv = rgbToHsv(rgb[0], rgb[1], rgb[2]);
+    this.drawSb();
+    this.renderCursors();
+    if (trigger) this.emit(rgb);
+  },
+
+  emit(explicitRgb = null) {
+    const rgb = explicitRgb || hsvToRgb(...this.hsv);
+    if (this.onChange) this.onChange(rgb);
+  },
+
+  open(anchorEl, title, currentRgb, onChange) {
+    this.anchor = anchorEl;
+    this.onChange = onChange;
+    el("cpTitle").textContent = title;
+    this.setFromRgb(currentRgb, false);
+    const pop = el("colorPopover");
+    pop.classList.add("open");
+    const rect = anchorEl.getBoundingClientRect();
+    const popW = 244, popH = 290;
+    const left = Math.max(12, Math.min(window.innerWidth - popW - 12, rect.left));
+    const top = rect.top > popH + 16 ? rect.top - popH - 8 : rect.bottom + 8;
+    pop.style.left = `${left}px`;
+    pop.style.top = `${top}px`;
+  },
+
+  close() {
+    el("colorPopover").classList.remove("open");
+  },
+};
+
+async function api(path, body = null) {
+  const opts = body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {};
+  const res = await fetch(path, opts);
+  return res.json();
+}
+
+function setStatus(st) {
+  const dot = el("statusDot");
+  dot.className = "dot " + (st.responds ? "ok" : st.connected ? "warn" : "");
+  el("statusText").textContent = st.status_text;
+  const led = el("kbConnLed");
+  if (led) led.className = "kb-conn-led " + (st.responds ? "on" : st.connected ? "warn" : "");
+}
+
+function updateColorPill(chipId, hexId, rgb) {
+  const hx = rgbToHex(rgb);
+  el(chipId).style.background = hx;
+  el(hexId).textContent = hx;
+}
+
+const ANIM_CONTROLS = {
+  ambilight: { primary: false, secondary: false, speed: false },
+  fireworks: { primary: false, secondary: false, speed: true },
+  warp_speed: { primary: true, secondary: false, speed: true },
+  equalizer: { primary: true, secondary: true, speed: true, speedLabel: "Hassasiyet" },
+};
+
+function getAnimMeta(animId) {
+  return { primary: true, secondary: true, speed: true, speedLabel: "Hız", ...(ANIM_CONTROLS[animId] || {}) };
+}
+
+function syncLiveControlsFromSelected() {
+  Picker.close();
+  const cfg = state.animConfigs[state.selectedAnim] || { primary: [0, 229, 255], secondary: [147, 51, 234], speed: 1.5, brightness: 1.0 };
+  const meta = getAnimMeta(state.selectedAnim);
+
+  el("liveColorGroup").style.display = (meta.primary || meta.secondary) ? "" : "none";
+  el("livePrimaryBtn").style.display = meta.primary ? "" : "none";
+  el("liveSecondaryBtn").style.display = meta.secondary ? "" : "none";
+  el("resetPresetBtn").style.display = (meta.primary || meta.secondary) ? "" : "none";
+  el("liveSpeedWrap").style.display = meta.speed ? "" : "none";
+  el("liveSpeedLabel").textContent = meta.speedLabel;
+
+  updateColorPill("livePrimaryChip", "livePrimaryHex", cfg.primary);
+  updateColorPill("liveSecondaryChip", "liveSecondaryHex", cfg.secondary);
+  el("liveSpeed").value = cfg.speed;
+  el("liveSpeedVal").textContent = `${parseFloat(cfg.speed).toFixed(1)}x`;
+  el("liveBright").value = cfg.brightness;
+  el("liveBrightVal").textContent = `${Math.round(parseFloat(cfg.brightness) * 100)}%`;
+}
+
+function updateEffectCardDots(animId) {
+  const cfg = state.animConfigs[animId];
+  const card = el("liveGrid").querySelector(`[data-anim="${animId}"]`);
+  if (!card || !cfg) return;
+  const dots = card.querySelectorAll(".eff-dot");
+  if (dots[0]) dots[0].style.background = rgbToCss(cfg.primary);
+  if (dots[1]) dots[1].style.background = rgbToCss(cfg.secondary);
+}
+
+// Exact [x, y, w, h] rects on 1266x564 90-degree orthographic keyboard_3d.png
+const PHOTO_W = 1266;
+const PHOTO_H = 564;
+const PHOTO_RECTS = {
+  // Row 0
+  0: [50, 57, 67, 66],
+  1: [191, 57, 67, 66],
+  2: [262, 57, 67, 66],
+  3: [333, 57, 66, 66],
+  4: [404, 57, 67, 66],
+  5: [512, 57, 66, 66],
+  6: [582, 57, 66, 66],
+  7: [653, 57, 66, 66],
+  8: [724, 57, 67, 66],
+  9: [831, 57, 66, 66],
+  10: [902, 57, 66, 66],
+  11: [972, 57, 66, 66],
+  12: [1043, 57, 67, 66],
+  // Row 1
+  16: [49, 146, 67, 66],
+  17: [120, 146, 67, 66],
+  18: [192, 146, 66, 66],
+  19: [262, 146, 66, 66],
+  20: [333, 146, 66, 66],
+  21: [404, 146, 66, 66],
+  22: [475, 146, 66, 66],
+  23: [546, 146, 66, 66],
+  24: [617, 146, 66, 66],
+  25: [688, 146, 66, 66],
+  26: [759, 146, 66, 66],
+  27: [829, 146, 67, 66],
+  28: [900, 146, 66, 66],
+  29: [974, 146, 136, 66],
+  30: [1150, 146, 67, 66],
+  // Row 2
+  37: [49, 217, 101, 66],
+  38: [156, 217, 66, 66],
+  39: [226, 217, 67, 66],
+  40: [297, 217, 67, 66],
+  41: [368, 217, 67, 66],
+  42: [440, 217, 66, 66],
+  43: [510, 217, 66, 66],
+  44: [581, 217, 66, 66],
+  45: [652, 217, 66, 66],
+  46: [723, 217, 66, 66],
+  47: [794, 217, 66, 66],
+  48: [864, 217, 67, 66],
+  49: [936, 217, 66, 66],
+  71: [1007, 217, 103, 136],
+  51: [1150, 217, 67, 66],
+  // Row 3
+  58: [49, 287, 119, 66],
+  59: [173, 287, 67, 66],
+  60: [244, 287, 67, 66],
+  61: [315, 287, 67, 66],
+  62: [386, 287, 67, 66],
+  63: [457, 287, 66, 66],
+  64: [528, 287, 66, 66],
+  65: [599, 287, 66, 66],
+  66: [669, 287, 67, 66],
+  67: [740, 287, 67, 66],
+  68: [811, 287, 67, 66],
+  69: [882, 287, 67, 66],
+  70: [953, 287, 66, 66],
+  32: [1150, 287, 67, 66],
+  // Row 4
+  76: [49, 359, 83, 66],
+  77: [138, 359, 66, 66],
+  78: [209, 359, 66, 66],
+  79: [280, 359, 66, 66],
+  80: [351, 359, 66, 66],
+  81: [421, 359, 67, 66],
+  82: [492, 359, 67, 66],
+  83: [564, 359, 66, 66],
+  84: [634, 359, 66, 66],
+  85: [705, 359, 66, 66],
+  86: [776, 359, 66, 66],
+  87: [847, 359, 66, 66],
+  89: [918, 359, 120, 66],
+  90: [1061, 377, 66, 65],
+  53: [1150, 359, 67, 66],
+  // Row 5
+  95: [49, 431, 83, 66],
+  96: [138, 431, 83, 66],
+  97: [227, 431, 81, 66],
+  98: [319, 431, 432, 66],
+  99: [760, 431, 63, 66],
+  100: [829, 431, 64, 66],
+  103: [900, 431, 66, 66],
+  104: [990, 447, 66, 66],
+  105: [1061, 447, 66, 66],
+  106: [1131, 447, 67, 66],
+};
+
+const kbLegendMask = new Image();
+const kbUnderglowMask = new Image();
+let kbLegendMaskReady = false;
+let kbUnderglowMaskReady = false;
+const kbCurrentFrame = {};
+const _uOffscreen = document.createElement("canvas");
+_uOffscreen.width = PHOTO_W;
+_uOffscreen.height = PHOTO_H;
+const _fOffscreen = document.createElement("canvas");
+_fOffscreen.width = PHOTO_W;
+_fOffscreen.height = PHOTO_H;
+
+kbLegendMask.onload = () => {
+  kbLegendMaskReady = true;
+  renderKeyboardLights();
+};
+kbUnderglowMask.onload = () => {
+  kbUnderglowMaskReady = true;
+  renderKeyboardLights();
+};
+kbLegendMask.src = "/assets/keyboard_legends_mask.png";
+kbUnderglowMask.src = "/assets/keyboard_underglow_mask.png";
+
+function renderKeyboard() {
+  const plate = el("kbPlate");
+  plate.querySelectorAll(".key-zone").forEach((n) => n.remove());
+
+  for (const k of state.keys) {
+    const rect = PHOTO_RECTS[k.index];
+    if (!rect) continue;
+    const [rx, ry, rw, rh] = rect;
+    const zone = document.createElement("div");
+    zone.className = "key-zone" + (k.index === 71 ? " iso-enter" : "");
+    zone.dataset.index = k.index;
+    zone.dataset.name = k.raw_name;
+    zone.title = k.name || k.raw_name;
+    zone.style.left = `${(rx / PHOTO_W) * 100}%`;
+    zone.style.top = `${(ry / PHOTO_H) * 100}%`;
+    zone.style.width = `${(rw / PHOTO_W) * 100}%`;
+    zone.style.height = `${(rh / PHOTO_H) * 100}%`;
+
+    zone.addEventListener("mousedown", () => {
+      if (state.activeTab === "perkey") {
+        state.painting = true;
+        paintKey(k.index);
+      }
+    });
+    zone.addEventListener("mouseenter", () => {
+      if (state.painting && state.activeTab === "perkey") paintKey(k.index);
+    });
+
+    plate.appendChild(zone);
+    state.perKey[k.index] = state.perKey[k.index] || [0, 229, 255];
+  }
+  window.addEventListener("mouseup", () => { state.painting = false; });
+  applyColorsToDom(state.perKey);
+}
+
+function applyColorsToDom(map) {
+  for (const [k, v] of Object.entries(map)) {
+    kbCurrentFrame[k] = v;
+  }
+  renderKeyboardLights();
+}
+
+function renderKeyboardLights() {
+  // 1. Dual-pass studio under-key LED glow (tight hot core + soft diffused plate bloom)
+  if (kbUnderglowMaskReady) {
+    const uCanvas = el("kbUnderglowCanvas");
+    if (uCanvas) {
+      const octx = _uOffscreen.getContext("2d");
+      octx.clearRect(0, 0, PHOTO_W, PHOTO_H);
+      octx.globalCompositeOperation = "source-over";
+      for (const k of state.keys) {
+        const rect = PHOTO_RECTS[k.index];
+        const rgb = kbCurrentFrame[k.index];
+        if (!rect || !rgb) continue;
+        const [r, g, b] = rgb;
+        const maxC = Math.max(r, g, b);
+        if (maxC <= 12) continue;
+        const [rx, ry, rw, rh] = rect;
+        const intensity = Math.min(1, maxC / 210);
+        const scale = 255 / maxC;
+        const vr = Math.round(r * scale);
+        const vg = Math.round(g * scale);
+        const vb = Math.round(b * scale);
+        // Subtle hot SMD core highlight
+        const hr = Math.min(255, Math.round(vr + (255 - vr) * 0.25));
+        const hg = Math.min(255, Math.round(vg + (255 - vg) * 0.25));
+        const hb = Math.min(255, Math.round(vb + (255 - vb) * 0.25));
+
+        const gx = rx + rw * 0.5;
+        const gy = ry + rh - 1;
+        const rad = Math.max(rw * 0.72, rh * 0.72, 46);
+        const grad = octx.createRadialGradient(gx, gy, 4, gx, gy, rad);
+        grad.addColorStop(0, `rgba(${hr},${hg},${hb},${intensity.toFixed(3)})`);
+        grad.addColorStop(0.55, `rgba(${vr},${vg},${vb},${(0.88 * intensity).toFixed(3)})`);
+        grad.addColorStop(1, `rgba(${vr},${vg},${vb},${(0.32 * intensity).toFixed(3)})`);
+        octx.fillStyle = grad;
+        octx.fillRect(rx - 8, ry - 6, rw + 16, rh + 15);
+      }
+      octx.globalCompositeOperation = "destination-in";
+      octx.drawImage(kbUnderglowMask, 0, 0, PHOTO_W, PHOTO_H);
+      octx.globalCompositeOperation = "source-over";
+
+      const uctx = uCanvas.getContext("2d");
+      uctx.clearRect(0, 0, PHOTO_W, PHOTO_H);
+      // Soft atmospheric plate bloom
+      uctx.save();
+      uctx.filter = "blur(4.5px)";
+      uctx.globalAlpha = 0.68;
+      uctx.drawImage(_uOffscreen, 0, 0);
+      uctx.restore();
+      // Crisp intense switch-gap core
+      uctx.save();
+      uctx.filter = "blur(1px)";
+      uctx.globalAlpha = 0.98;
+      uctx.drawImage(_uOffscreen, 0, 0);
+      uctx.restore();
+    }
+  }
+
+  // 2. Printed keycap legends with crisp core + subtle optical micro-halo
+  if (kbLegendMaskReady) {
+    const fCanvas = el("kbFontCanvas");
+    if (fCanvas) {
+      const foff = _fOffscreen.getContext("2d");
+      foff.clearRect(0, 0, PHOTO_W, PHOTO_H);
+      foff.globalCompositeOperation = "source-over";
+      for (const k of state.keys) {
+        const rect = PHOTO_RECTS[k.index];
+        const rgb = kbCurrentFrame[k.index];
+        if (!rect || !rgb) continue;
+        const [r, g, b] = rgb;
+        const maxC = Math.max(r, g, b);
+        const minC = Math.min(r, g, b);
+        if (maxC <= 12) continue;
+        const sat = (maxC - minC) / maxC;
+        const alpha = Math.min(1, maxC / 185) * (0.48 + 0.52 * sat);
+        const scale = 255 / maxC;
+        const vr = Math.round(r * scale);
+        const vg = Math.round(g * scale);
+        const vb = Math.round(b * scale);
+        foff.fillStyle = `rgba(${vr},${vg},${vb},${alpha.toFixed(3)})`;
+        foff.fillRect(rect[0], rect[1], rect[2], rect[3]);
+      }
+      foff.globalCompositeOperation = "destination-in";
+      foff.drawImage(kbLegendMask, 0, 0, PHOTO_W, PHOTO_H);
+      foff.globalCompositeOperation = "source-over";
+
+      const fctx = fCanvas.getContext("2d");
+      fctx.clearRect(0, 0, PHOTO_W, PHOTO_H);
+      fctx.save();
+      fctx.filter = "blur(1.8px)";
+      fctx.globalAlpha = 0.52;
+      fctx.drawImage(_fOffscreen, 0, 0);
+      fctx.restore();
+      fctx.drawImage(_fOffscreen, 0, 0);
+    }
+  }
+}
+
+function paintKey(idx) {
+  state.perKey[idx] = [...state.pkColor];
+  applyColorsToDom({ [idx]: state.pkColor });
+}
+
+function lerpColor(c1, c2, t) {
+  const u = Math.max(0, Math.min(1, t));
+  return [
+    Math.round(c1[0] + (c2[0] - c1[0]) * u),
+    Math.round(c1[1] + (c2[1] - c1[1]) * u),
+    Math.round(c1[2] + (c2[2] - c1[2]) * u),
+  ];
+}
+
+const STATIC_THEMES = [
+  {
+    id: "retrowave",
+    name: "Retro Wave",
+    fn: (nx, ny) => {
+      if (ny < 0.35) return lerpColor([255, 200, 35], [255, 45, 130], ny / 0.35);
+      if (ny < 0.72) return lerpColor([255, 45, 130], [155, 35, 245], (ny - 0.35) / 0.37);
+      return lerpColor([155, 35, 245], [0, 235, 255], (ny - 0.72) / 0.28 + nx * 0.15);
+    },
+  },
+  {
+    id: "cyber",
+    name: "Cyberpunk 2077",
+    fn: (nx, ny, k) => {
+      if (["Enter", "Esc", "Space", "Shift"].includes(k.raw_name)) return [255, 20, 110];
+      if (nx < 0.62) return lerpColor([252, 238, 10], [255, 165, 0], ny);
+      return [0, 240, 255];
+    },
+  },
+  {
+    id: "aurora_static",
+    name: "Kuzey Işıkları",
+    fn: (nx, ny) => {
+      const u = nx * 0.7 + ny * 0.3;
+      return u < 0.5 ? lerpColor([0, 255, 150], [30, 190, 255], u * 2) : lerpColor([30, 190, 255], [165, 60, 255], (u - 0.5) * 2);
+    },
+  },
+  {
+    id: "ember_static",
+    name: "Ateş & Köz",
+    fn: (_nx, ny) => ny < 0.45 ? lerpColor([255, 215, 40], [255, 85, 0], ny / 0.45) : lerpColor([255, 85, 0], [180, 10, 10], (ny - 0.45) / 0.55),
+  },
+  {
+    id: "icefire",
+    name: "Buz & Lav",
+    fn: (nx) => nx < 0.5 ? lerpColor([0, 160, 255], [200, 240, 255], nx * 2) : lerpColor([255, 130, 20], [235, 20, 45], (nx - 0.5) * 2),
+  },
+  {
+    id: "fps",
+    name: "FPS Oyun",
+    fn: (_nx, _ny, k) => {
+      const n = k.raw_name;
+      if (["W", "A", "S", "D", "↑", "↓", "←", "→"].includes(n)) return [0, 245, 255];
+      if (["Esc", "Space", "Shift", "Ctrl"].includes(n)) return [255, 35, 110];
+      if (["1!", "2@", "3#", "4$", "5%"].includes(n)) return [255, 195, 25];
+      return [18, 42, 78];
+    },
+  },
+  {
+    id: "christmas_static",
+    name: "Yılbaşı",
+    fn: (_nx, _ny, k) => {
+      const s = k.index % 4;
+      if (s === 0) return [255, 24, 24];
+      if (s === 1) return [0, 175, 65];
+      if (s === 2) return [255, 185, 28];
+      return [240, 248, 255];
+    },
+  },
+  {
+    id: "festival_static",
+    name: "Şenlik Işıkları",
+    fn: (_nx, _ny, k) => {
+      const s = k.index % 4;
+      if (s === 0) return [255, 200, 55];
+      if (s === 1) return [185, 20, 45];
+      if (s === 2) return [255, 115, 15];
+      return [255, 230, 165];
+    },
+  },
+];
+
+function applyStaticTheme(theme) {
+  for (const k of state.keys) {
+    const nx = (k.x + k.w * 0.5) / 739;
+    const ny = (k.y + k.h * 0.5) / 246;
+    state.perKey[k.index] = theme.fn(nx, ny, k);
+  }
+  applyColorsToDom(state.perKey);
+  showToast(`"${theme.name}" önizlendi — kablosuza kaydetmek için 'Klavyeye Kaydet'e basın`);
+}
+
+function renderGrids() {
+  const lg = el("liveGrid");
+  lg.innerHTML = "";
+  for (const [id, label] of state.animations) {
+    const cfg = state.animConfigs[id] || { primary: [0, 229, 255], secondary: [147, 51, 234] };
+    const meta = getAnimMeta(id);
+    const b = document.createElement("button");
+    b.className = "eff-card" + (id === state.selectedAnim ? " selected" : "");
+    b.dataset.anim = id;
+    let dotsHtml = "";
+    if (meta.primary) dotsHtml += `<span class="eff-dot"></span>`;
+    if (meta.secondary) dotsHtml += `<span class="eff-dot"></span>`;
+    b.innerHTML = `<span class="eff-label"></span>${dotsHtml ? `<span class="eff-dots">${dotsHtml}</span>` : ""}`;
+    b.querySelector(".eff-label").textContent = label;
+    const dots = b.querySelectorAll(".eff-dot");
+    let di = 0;
+    if (meta.primary && dots[di]) dots[di++].style.background = rgbToCss(cfg.primary);
+    if (meta.secondary && dots[di]) dots[di].style.background = rgbToCss(cfg.secondary);
+    b.onclick = () => {
+      state.selectedAnim = id;
+      lg.querySelectorAll(".eff-card").forEach((x) => x.classList.remove("selected"));
+      b.classList.add("selected");
+      syncLiveControlsFromSelected();
+      pushLiveConfig();
+    };
+    lg.appendChild(b);
+  }
+
+  const hg = el("hwGrid");
+  hg.innerHTML = "";
+  for (const [id, label] of state.hwModes) {
+    const b = document.createElement("button");
+    b.className = "eff-card" + (id === state.selectedHw ? " selected" : "");
+    b.innerHTML = `<span class="eff-label"></span>`;
+    b.querySelector(".eff-label").textContent = label;
+    b.onclick = () => {
+      state.selectedHw = id;
+      hg.querySelectorAll(".eff-card").forEach((x) => x.classList.remove("selected"));
+      b.classList.add("selected");
+    };
+    hg.appendChild(b);
+  }
+
+  const tg = el("pkThemeGrid");
+  tg.innerHTML = "";
+  for (const theme of STATIC_THEMES) {
+    const b = document.createElement("button");
+    b.className = "eff-card";
+    b.innerHTML = `<span class="eff-label"></span>`;
+    b.querySelector(".eff-label").textContent = theme.name;
+    b.onclick = () => {
+      tg.querySelectorAll(".eff-card").forEach((x) => x.classList.remove("selected"));
+      b.classList.add("selected");
+      applyStaticTheme(theme);
+    };
+    tg.appendChild(b);
+  }
+}
+
+async function pushLiveConfig() {
+  const cfg = state.animConfigs[state.selectedAnim];
+  if (!cfg) return;
+  await api("/api/live/config", {
+    anim_id: state.selectedAnim,
+    primary: cfg.primary,
+    secondary: cfg.secondary,
+    speed: cfg.speed,
+    brightness: cfg.brightness,
+  });
+}
+
+function setLiveButton(running) {
+  state.liveRunning = running;
+  const btn = el("liveToggleBtn");
+  btn.textContent = running ? "Animasyonu Durdur" : "Animasyonu Başlat";
+  btn.classList.toggle("stop", running);
+}
+
+let lastRespondsState = null;
+
+function handleStatusTransition(st, liveRunning, selectedAnim, autoStartUsb, appRulesEnabled, fgExe, startupEnabled, idleAutoOff, idleMinutes) {
+  setStatus(st);
+  if (typeof liveRunning === "boolean" && liveRunning !== state.liveRunning) {
+    setLiveButton(liveRunning);
+  }
+  if (typeof autoStartUsb === "boolean") {
+    el("autoStartUsb").checked = autoStartUsb;
+  }
+  if (typeof startupEnabled === "boolean") {
+    el("startupEnabled").checked = startupEnabled;
+  }
+  if (typeof idleAutoOff === "boolean") {
+    el("idleAutoOff").checked = idleAutoOff;
+    el("idleMinutes").disabled = !idleAutoOff;
+  }
+  if (typeof idleMinutes === "number") {
+    el("idleMinutes").value = String(idleMinutes);
+  }
+  if (typeof appRulesEnabled === "boolean") {
+    state.appRulesEnabled = appRulesEnabled;
+    el("appRulesEnabled").checked = appRulesEnabled;
+  }
+  if (typeof fgExe === "string") {
+    el("fgAppStatus").textContent = fgExe ? `Son algılanan: ${fgExe}` : "Algılanan aktif uygulama: -";
+  }
+  if (selectedAnim && selectedAnim !== state.selectedAnim) {
+    state.selectedAnim = selectedAnim;
+    el("liveGrid").querySelectorAll(".eff-card").forEach((x) => {
+      x.classList.toggle("selected", x.dataset.anim === selectedAnim);
+    });
+    syncLiveControlsFromSelected();
+  }
+  if (lastRespondsState === false && st.responds) {
+    showToast(liveRunning ? "USB-C algılandı — animasyon otomatik başlatıldı." : "USB-C klavye bağlandı.");
+  } else if (lastRespondsState === true && !st.responds) {
+    showToast("USB-C bağlantısı kesildi.");
+  }
+  lastRespondsState = st.responds;
+}
+
+async function pollPreview() {
+  if (state.liveRunning && state.activeTab === "live") {
+    try {
+      const data = await api("/api/live/frame");
+      if (data.frame) applyColorsToDom(data.frame);
+      if (data.status) handleStatusTransition(data.status, data.live_running, data.selected_anim);
+    } catch (_) {}
+  }
+  setTimeout(() => requestAnimationFrame(pollPreview), 40);
+}
+
+async function pollStatus() {
+  try {
+    const data = await api("/api/status");
+    if (data.status) {
+      handleStatusTransition(
+        data.status,
+        data.live_running,
+        data.selected_anim,
+        data.auto_start_usb,
+        data.app_rules_enabled,
+        data.fg_exe,
+        data.startup_enabled,
+        data.idle_auto_off,
+        data.idle_minutes
+      );
+    }
+  } catch (_) {}
+}
+
+function animLabel(aid) {
+  const found = state.animations.find(([id]) => id === aid);
+  return found ? found[1] : aid;
+}
+
+function populateProfileSelects() {
+  const fb = el("fallbackAnimSelect");
+  const ra = el("ruleAnimSelect");
+  fb.innerHTML = `<option value="">Mevcut temada kal</option>`;
+  ra.innerHTML = "";
+  for (const [id, label] of state.animations) {
+    const opt1 = document.createElement("option");
+    opt1.value = id;
+    opt1.textContent = `Varsayılana dön: ${label}`;
+    fb.appendChild(opt1);
+
+    const opt2 = document.createElement("option");
+    opt2.value = id;
+    opt2.textContent = label;
+    ra.appendChild(opt2);
+  }
+  fb.value = state.fallbackAnim || "";
+}
+
+function renderAppRules() {
+  const box = el("ruleList");
+  box.innerHTML = "";
+  if (!state.appRules.length) {
+    box.innerHTML = `<div class="rule-empty">Henüz kural yok. Yukarıdan açık bir uygulama seçip veya .exe adı yazıp ekleyebilirsin.</div>`;
+    return;
+  }
+  for (const rule of state.appRules) {
+    const row = document.createElement("div");
+    row.className = "rule-item";
+    const left = document.createElement("div");
+    left.className = "rule-left";
+    const exeEl = document.createElement("span");
+    exeEl.className = "rule-exe";
+    exeEl.textContent = rule.exe;
+    const arr = document.createElement("span");
+    arr.className = "rule-arrow";
+    arr.textContent = "→";
+    const animEl = document.createElement("span");
+    animEl.className = "rule-anim";
+    animEl.textContent = animLabel(rule.anim_id);
+    left.append(exeEl, arr, animEl);
+
+    const del = document.createElement("button");
+    del.className = "btn-sec";
+    del.textContent = "Sil";
+    del.onclick = async () => {
+      state.appRules = state.appRules.filter((r) => r.exe !== rule.exe);
+      await saveProfiles();
+      renderAppRules();
+    };
+    row.append(left, del);
+    box.appendChild(row);
+  }
+}
+
+async function refreshOpenWindows() {
+  try {
+    const res = await api("/api/windows");
+    const sel = el("openWinSelect");
+    sel.innerHTML = `<option value="">Açık uygulamalardan seç...</option>`;
+    for (const w of res.windows || []) {
+      const opt = document.createElement("option");
+      opt.value = w.exe;
+      const shortTitle = w.title.length > 34 ? w.title.slice(0, 34) + "…" : w.title;
+      opt.textContent = `${w.exe} — ${shortTitle}`;
+      sel.appendChild(opt);
+    }
+  } catch (_) {}
+}
+
+async function saveProfiles() {
+  const res = await api("/api/profiles", {
+    app_rules_enabled: state.appRulesEnabled,
+    app_rules: state.appRules,
+    fallback_anim: state.fallbackAnim,
+  });
+  if (res.ok) {
+    state.appRules = res.app_rules;
+    state.fallbackAnim = res.fallback_anim;
+  }
+}
+
+async function init() {
+  Picker.init();
+  const data = await api("/api/state");
+  state.keys = data.keys;
+  state.animations = data.animations;
+  state.hwModes = data.hw_modes;
+  state.animConfigs = data.anim_configs || {};
+  if (data.selected_anim) state.selectedAnim = data.selected_anim;
+  el("autoStartUsb").checked = data.auto_start_usb !== false;
+  el("startupEnabled").checked = Boolean(data.startup_enabled);
+  el("idleAutoOff").checked = data.idle_auto_off !== false;
+  el("idleMinutes").value = String(data.idle_minutes !== undefined ? data.idle_minutes : 5);
+  el("idleMinutes").disabled = !el("idleAutoOff").checked;
+  state.appRulesEnabled = Boolean(data.app_rules_enabled);
+  state.appRules = data.app_rules || [];
+  state.fallbackAnim = data.fallback_anim || "";
+  el("appRulesEnabled").checked = state.appRulesEnabled;
+
+  lastRespondsState = data.status.responds;
+  setStatus(data.status);
+  setLiveButton(data.live_running);
+  renderKeyboard();
+  renderGrids();
+  populateProfileSelects();
+  renderAppRules();
+  refreshOpenWindows();
+  syncLiveControlsFromSelected();
+  updateColorPill("hwColorChip", "hwColorHex", state.hwColor);
+  updateColorPill("pkColorChip", "pkColorHex", state.pkColor);
+
+  // Sidebar navigation
+  document.querySelectorAll(".nav-item").forEach((btn) => {
+    btn.onclick = () => {
+      Picker.close();
+      document.querySelectorAll(".nav-item").forEach((p) => p.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      state.activeTab = btn.dataset.tab;
+      el("tab-" + state.activeTab).classList.add("active");
+      const [t, d] = TAB_META[state.activeTab];
+      el("pageTitle").textContent = t;
+      el("pageDesc").textContent = d;
+      if (state.activeTab === "perkey") applyColorsToDom(state.perKey);
+      else if (state.activeTab === "profiles") refreshOpenWindows();
+      else if (state.activeTab === "keytest") renderKeyTestBoard();
+      else if (!state.liveRunning) applyColorsToDom(state.perKey);
+    };
+  });
+
+  // Custom Color Triggers
+  el("livePrimaryBtn").onclick = () => {
+    const cfg = state.animConfigs[state.selectedAnim];
+    Picker.open(el("livePrimaryBtn"), "Ana Renk", cfg.primary, (rgb) => {
+      cfg.primary = rgb;
+      updateColorPill("livePrimaryChip", "livePrimaryHex", rgb);
+      updateEffectCardDots(state.selectedAnim);
+      pushLiveConfig();
+    });
+  };
+  el("liveSecondaryBtn").onclick = () => {
+    const cfg = state.animConfigs[state.selectedAnim];
+    Picker.open(el("liveSecondaryBtn"), "İkinci Renk", cfg.secondary, (rgb) => {
+      cfg.secondary = rgb;
+      updateColorPill("liveSecondaryChip", "liveSecondaryHex", rgb);
+      updateEffectCardDots(state.selectedAnim);
+      pushLiveConfig();
+    });
+  };
+  el("hwColorBtn").onclick = () => {
+    Picker.open(el("hwColorBtn"), "Donanım Rengi", state.hwColor, (rgb) => {
+      state.hwColor = rgb;
+      updateColorPill("hwColorChip", "hwColorHex", rgb);
+    });
+  };
+  el("pkColorBtn").onclick = () => {
+    Picker.open(el("pkColorBtn"), "Fırça Rengi", state.pkColor, (rgb) => {
+      state.pkColor = rgb;
+      updateColorPill("pkColorChip", "pkColorHex", rgb);
+    });
+  };
+
+  el("resetPresetBtn").onclick = async () => {
+    const res = await api("/api/live/reset_preset", { anim_id: state.selectedAnim });
+    if (res.ok && res.config) {
+      state.animConfigs[state.selectedAnim] = res.config;
+      syncLiveControlsFromSelected();
+      updateEffectCardDots(state.selectedAnim);
+      showToast("Tema varsayılan renklerine sıfırlandı.");
+    }
+  };
+
+  el("autoStartUsb").addEventListener("change", async () => {
+    const enabled = el("autoStartUsb").checked;
+    await api("/api/settings", { auto_start_usb: enabled });
+    showToast(enabled ? "USB-C takılınca otomatik başlatma açıldı." : "USB-C otomatik başlatma kapatıldı.");
+  });
+
+  el("startupEnabled").addEventListener("change", async () => {
+    const enabled = el("startupEnabled").checked;
+    const res = await api("/api/settings", { startup_enabled: enabled });
+    el("startupEnabled").checked = Boolean(res.startup_enabled);
+    showToast(res.startup_enabled ? "Bilgisayar açılışında sessiz başlatma açıldı." : "Başlangıç kaydı kaldırıldı.");
+  });
+
+  el("idleAutoOff").addEventListener("change", async () => {
+    const enabled = el("idleAutoOff").checked;
+    el("idleMinutes").disabled = !enabled;
+    await api("/api/settings", { idle_auto_off: enabled });
+    showToast(enabled ? "Kilitli / boşta otomatik söndürme açıldı." : "Otomatik söndürme kapatıldı.");
+  });
+
+  el("idleMinutes").addEventListener("change", async () => {
+    const mins = parseInt(el("idleMinutes").value, 10);
+    await api("/api/settings", { idle_minutes: mins });
+    showToast(mins === 0 ? "Yalnızca kilit ekranında söndürülecek." : `${mins} dakika boşta kalınca söndürülecek.`);
+  });
+
+  el("reconnectBtn").onclick = async () => {
+    const res = await api("/api/reconnect", {});
+    lastRespondsState = res.status.responds;
+    setStatus(res.status);
+    showToast(res.status.responds ? "Klavye bağlandı." : res.status.status_text);
+  };
+
+  el("liveSpeed").addEventListener("input", () => {
+    const v = parseFloat(el("liveSpeed").value);
+    state.animConfigs[state.selectedAnim].speed = v;
+    el("liveSpeedVal").textContent = `${v.toFixed(1)}x`;
+    pushLiveConfig();
+  });
+  el("liveBright").addEventListener("input", () => {
+    const v = parseFloat(el("liveBright").value);
+    state.animConfigs[state.selectedAnim].brightness = v;
+    el("liveBrightVal").textContent = `${Math.round(v * 100)}%`;
+    pushLiveConfig();
+  });
+  el("hwBright").addEventListener("input", () => { el("hwBrightVal").textContent = el("hwBright").value; });
+  el("hwSpeed").addEventListener("input", () => { el("hwSpeedVal").textContent = el("hwSpeed").value; });
+
+  el("liveToggleBtn").onclick = async () => {
+    await pushLiveConfig();
+    if (state.liveRunning) {
+      await api("/api/live/stop", {});
+      setLiveButton(false);
+    } else {
+      const res = await api("/api/live/start", {});
+      setLiveButton(true);
+      if (!res.responds) showToast("Önizleme modu (klavyeye yazmak için USB-C bağlayın)");
+    }
+  };
+
+  el("hwApplyBtn").onclick = async () => {
+    if (state.liveRunning) {
+      await api("/api/live/stop", {});
+      setLiveButton(false);
+    }
+    const res = await api("/api/hardware/apply", {
+      mode_id: state.selectedHw,
+      color: state.hwColor,
+      colorful: el("hwColorful").checked,
+      direction: el("hwDir").checked ? 1 : 0,
+      brightness: parseInt(el("hwBright").value, 10),
+      speed: parseInt(el("hwSpeed").value, 10),
+    });
+    showToast(res.ok ? "Donanım efekti klavyeye kaydedildi." : (res.error || "Gönderilemedi"));
+  };
+
+  el("paintAllBtn").onclick = () => {
+    for (const k of state.keys) state.perKey[k.index] = [...state.pkColor];
+    applyColorsToDom(state.perKey);
+  };
+  el("paintWasdBtn").onclick = () => {
+    const set = new Set(["W", "A", "S", "D", "↑", "↓", "←", "→"]);
+    for (const k of state.keys) if (set.has(k.raw_name)) state.perKey[k.index] = [...state.pkColor];
+    applyColorsToDom(state.perKey);
+  };
+  el("paintClearBtn").onclick = () => {
+    for (const k of state.keys) state.perKey[k.index] = [0, 0, 0];
+    applyColorsToDom(state.perKey);
+  };
+
+  el("pkSaveBtn").onclick = async () => {
+    if (state.liveRunning) {
+      await api("/api/live/stop", {});
+      setLiveButton(false);
+    }
+    const res = await api("/api/perkey/save", { colors: state.perKey, color: state.pkColor });
+    showToast(res.ok ? "Özel tuş renkleri klavyeye kaydedildi." : (res.error || "Kaydedilemedi"));
+  };
+
+  el("appRulesEnabled").addEventListener("change", async () => {
+    state.appRulesEnabled = el("appRulesEnabled").checked;
+    await saveProfiles();
+    showToast(state.appRulesEnabled ? "Otomatik uygulama profilleri açıldı." : "Otomatik uygulama profilleri kapatıldı.");
+  });
+
+  el("fallbackAnimSelect").addEventListener("change", async () => {
+    state.fallbackAnim = el("fallbackAnimSelect").value;
+    await saveProfiles();
+    showToast("Varsayılan dönüş tercihi kaydedildi.");
+  });
+
+  el("openWinSelect").addEventListener("change", () => {
+    if (el("openWinSelect").value) el("ruleExeInput").value = el("openWinSelect").value;
+  });
+
+  el("refreshWinsBtn").onclick = () => refreshOpenWindows();
+
+  el("addRuleBtn").onclick = async () => {
+    let exe = el("ruleExeInput").value.trim().toLowerCase();
+    if (!exe) {
+      showToast("Lütfen bir uygulama seçin veya .exe adı yazın.");
+      return;
+    }
+    if (!exe.endsWith(".exe")) exe += ".exe";
+    const animId = el("ruleAnimSelect").value;
+    state.appRules = state.appRules.filter((r) => r.exe !== exe);
+    state.appRules.push({ exe, anim_id: animId });
+    el("ruleExeInput").value = "";
+    el("openWinSelect").value = "";
+    await saveProfiles();
+    renderAppRules();
+    showToast(`${exe} kuralı eklendi.`);
+  };
+
+  el("quitAppBtn").onclick = async () => {
+    await api("/api/shutdown", {});
+    window.close();
+  };
+
+  initKeyTestAndWpm();
+  pollPreview();
+  setInterval(pollStatus, 1600);
+}
+
+// --- Key Test & WPM Controller ---
+const CODE_TO_INDEX = {
+  Escape: 0, F1: 1, F2: 2, F3: 3, F4: 4, F5: 5, F6: 6, F7: 7, F8: 8, F9: 9, F10: 10, F11: 11, F12: 12,
+  Backquote: 16, Digit1: 17, Digit2: 18, Digit3: 19, Digit4: 20, Digit5: 21, Digit6: 22, Digit7: 23, Digit8: 24, Digit9: 25, Digit0: 26, Minus: 27, Equal: 28, Backspace: 29, Insert: 30,
+  Tab: 37, KeyQ: 38, KeyW: 39, KeyE: 40, KeyR: 41, KeyT: 42, KeyY: 43, KeyU: 44, KeyI: 45, KeyO: 46, KeyP: 47, BracketLeft: 48, BracketRight: 49, Enter: 71, Delete: 51,
+  CapsLock: 58, KeyA: 59, KeyS: 60, KeyD: 61, KeyF: 62, KeyG: 63, KeyH: 64, KeyJ: 65, KeyK: 66, KeyL: 67, Semicolon: 68, Quote: 69, Backslash: 70, PageUp: 32,
+  ShiftLeft: 76, IntlBackslash: 77, KeyZ: 78, KeyX: 79, KeyC: 80, KeyV: 81, KeyB: 82, KeyN: 83, KeyM: 84, Comma: 85, Period: 86, Slash: 87, ShiftRight: 89, ArrowUp: 90, PageDown: 53,
+  ControlLeft: 95, MetaLeft: 96, AltLeft: 97, Space: 98, AltRight: 99, ControlRight: 103, ArrowLeft: 104, ArrowDown: 105, ArrowRight: 106,
+};
+
+const ktState = {
+  held: new Set(),
+  tested: new Set(),
+  chatter: new Set(),
+  lastUpTime: {},
+  totalPresses: 0,
+  chatterCount: 0,
+  lastLabel: "-",
+};
+
+function renderKeyTestBoard() {
+  if (state.activeTab !== "keytest") return;
+  const map = {};
+  for (const k of state.keys) {
+    const idx = k.index;
+    if (ktState.held.has(idx)) map[idx] = [0, 229, 255];
+    else if (ktState.chatter.has(idx)) map[idx] = [255, 130, 0];
+    else if (ktState.tested.has(idx)) map[idx] = [0, 230, 118];
+    else map[idx] = [0, 0, 0];
+  }
+  applyColorsToDom(map);
+  el("ktCount").textContent = `${ktState.tested.size} / 81`;
+  el("ktLastKey").textContent = ktState.lastLabel;
+  el("ktPresses").textContent = String(ktState.totalPresses);
+  el("ktChatter").textContent = String(ktState.chatterCount);
+  el("ktChatterPill").className = "stat-pill" + (ktState.chatterCount > 0 ? " warn" : "");
+}
+
+const WPM_SENTENCES = [
+  "Hızlı kahverengi tilki tembel köpeğin üstünden atlayarak ormanda kayboldu.",
+  "Mekanik klavyede her tuş basışı net bir his ve yüksek tepki süresi sunar.",
+  "Türkçe klavye düzeninde akıcı ve hatasız yazmak için düzenli pratik yapmak gerekir.",
+  "Gece masasında yumuşak RGB ışıklar odaklanmayı kolaylaştırır ve çalışma keyfini artırır.",
+  "Clear thinking and steady rhythm turn difficult engineering tasks into simple steps.",
+];
+
+function initKeyTestAndWpm() {
+  const indexToName = {};
+  for (const k of state.keys) indexToName[k.index] = k.name || k.raw_name;
+
+  function pressIndex(idx, label) {
+    if (idx === undefined) return;
+    const now = performance.now();
+    const prevUp = ktState.lastUpTime[idx];
+    if (prevUp && (now - prevUp) < 25) {
+      ktState.chatter.add(idx);
+      ktState.chatterCount++;
+    }
+    ktState.held.add(idx);
+    ktState.tested.add(idx);
+    ktState.totalPresses++;
+    ktState.lastLabel = label || indexToName[idx] || `#${idx}`;
+    renderKeyTestBoard();
+  }
+
+  function releaseIndex(idx) {
+    if (idx === undefined) return;
+    if (ktState.held.has(idx)) {
+      ktState.held.delete(idx);
+      ktState.lastUpTime[idx] = performance.now();
+      renderKeyTestBoard();
+    }
+  }
+
+  window.addEventListener("keydown", (e) => {
+    if (state.activeTab !== "keytest") return;
+    const inWpm = document.activeElement === el("wpmInput");
+    if (!inWpm || /^F\d+$/.test(e.code) || e.code === "Tab" || e.code === "Escape") {
+      e.preventDefault();
+    }
+    if (e.repeat) return;
+    const idx = CODE_TO_INDEX[e.code];
+    if (idx !== undefined) pressIndex(idx, indexToName[idx] || e.key);
+  });
+
+  window.addEventListener("keyup", (e) => {
+    if (state.activeTab !== "keytest") return;
+    const idx = CODE_TO_INDEX[e.code];
+    if (idx !== undefined) releaseIndex(idx);
+  });
+
+  // Poll OS-intercepted keys (Win key) cleanly while on keytest tab
+  setInterval(async () => {
+    if (state.activeTab !== "keytest") return;
+    try {
+      const res = await api("/api/keytest");
+      if (res.win_down && !ktState.held.has(96)) pressIndex(96, "WIN");
+      else if (!res.win_down && ktState.held.has(96)) releaseIndex(96);
+    } catch (_) {}
+  }, 60);
+
+  el("ktResetBtn").onclick = () => {
+    ktState.held.clear();
+    ktState.tested.clear();
+    ktState.chatter.clear();
+    ktState.lastUpTime = {};
+    ktState.totalPresses = 0;
+    ktState.chatterCount = 0;
+    ktState.lastLabel = "-";
+    renderKeyTestBoard();
+  };
+
+  // WPM speed tester
+  let sIdx = 0;
+  let startTime = 0;
+  let timerId = null;
+  let finished = false;
+  let bestWpm = parseInt(localStorage.getItem("vexor_best_wpm") || "0", 10) || 0;
+  el("wpmBest").textContent = `${bestWpm} WPM`;
+
+  function renderWpmPrompt() {
+    const target = WPM_SENTENCES[sIdx];
+    const typed = el("wpmInput").value;
+    const promptEl = el("wpmPrompt");
+    promptEl.innerHTML = "";
+    let correct = 0;
+    for (let i = 0; i < target.length; i++) {
+      const sp = document.createElement("span");
+      sp.textContent = target[i];
+      if (i < typed.length) {
+        if (typed[i] === target[i]) {
+          sp.className = "wpm-ch-ok";
+          correct++;
+        } else {
+          sp.className = "wpm-ch-err";
+        }
+      } else if (i === typed.length && !finished) {
+        sp.className = "wpm-ch-cur";
+      }
+      promptEl.appendChild(sp);
+    }
+
+    const elapsed = startTime ? Math.max(0.2, (performance.now() - startTime) / 1000) : 0;
+    const wpm = elapsed > 0 ? Math.round((correct / 5) / (elapsed / 60)) : 0;
+    const acc = typed.length > 0 ? Math.round((correct / typed.length) * 100) : 100;
+    el("wpmSpeed").textContent = `${wpm} WPM`;
+    el("wpmAcc").textContent = `${acc}%`;
+    el("wpmTime").textContent = `${elapsed.toFixed(1)} sn`;
+
+    if (typed.length >= target.length && !finished) {
+      finished = true;
+      if (timerId) clearInterval(timerId);
+      timerId = null;
+      if (wpm > bestWpm && acc >= 85) {
+        bestWpm = wpm;
+        localStorage.setItem("vexor_best_wpm", String(bestWpm));
+        el("wpmBest").textContent = `${bestWpm} WPM`;
+      }
+      showToast(`Test tamamlandı: ${wpm} WPM (%${acc} doğruluk)`);
+    }
+  }
+
+  function resetWpm(nextSentence = false) {
+    if (nextSentence) sIdx = (sIdx + 1) % WPM_SENTENCES.length;
+    if (timerId) clearInterval(timerId);
+    timerId = null;
+    startTime = 0;
+    finished = false;
+    el("wpmInput").value = "";
+    renderWpmPrompt();
+  }
+
+  el("wpmInput").addEventListener("input", () => {
+    if (finished) return;
+    if (!startTime && el("wpmInput").value.length > 0) {
+      startTime = performance.now();
+      timerId = setInterval(renderWpmPrompt, 150);
+    }
+    renderWpmPrompt();
+  });
+  el("wpmNextBtn").onclick = () => { resetWpm(true); el("wpmInput").focus(); };
+  el("wpmResetBtn").onclick = () => { resetWpm(false); el("wpmInput").focus(); };
+  renderWpmPrompt();
+}
+
+init();
+</script>
+</body>
+</html>
